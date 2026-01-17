@@ -17,19 +17,22 @@ namespace UserManagement.Services
         private readonly IEnumerable<IValidator<UserUpdateRequest>> _updateValidators;
         private readonly IValidator<(Guid UserId, UserUpdateRequest Request)> _updateUniquenessValidator;
         private readonly ILogger<UserService> _logger;
+        private readonly IEmailService _emailService;
 
         public UserService(
             IUserRepository userRepository, 
             IEnumerable<IValidator<UserRegisterRequest>> registerValidators,
             IEnumerable<IValidator<UserUpdateRequest>> updateValidators,
             IValidator<(Guid UserId, UserUpdateRequest Request)> updateUniquenessValidator,
-            ILogger<UserService> logger)
+            ILogger<UserService> logger,
+            IEmailService emailService)
         {
             _userRepository = userRepository;
             _registerValidators = registerValidators;
             _updateValidators = updateValidators;
             _updateUniquenessValidator = updateUniquenessValidator;
             _logger = logger;
+            _emailService = emailService;
         }
 
         public async Task<UserResponse> RegisterAsync(UserRegisterRequest request)
@@ -77,6 +80,16 @@ namespace UserManagement.Services
 
             // 4. Save and Return
             await _userRepository.AddAsync(user);
+
+            // 5. Send Welcome Email
+            try
+            {
+                await _emailService.SendEmailAsync(user.Email, "Welcome to UserManagement", $"<h1>Welcome {user.DisplayName}!</h1><p>Your account has been successfully created.</p>");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to send welcome email to {Email}", user.Email);
+            }
 
             return MapToResponse(user);
         }
