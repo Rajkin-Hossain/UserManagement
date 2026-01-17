@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="UserManagement.Api/UserManagement.Api.csproj" />
+  <Project Path="UserManagement.Core/UserManagement.Core.csproj" />
+  <Project Path="UserManagement.Data/UserManagement.Data.csproj" />
+  <Project Path="UserManagement.Services/UserManagement.Services.csproj" />
+</Solution>
